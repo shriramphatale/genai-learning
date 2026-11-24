@@ -1,0 +1,22 @@
+import Openai from 'openai'
+import 'dotenv/config'
+import { z } from 'zod'
+import { zodTextFormat } from 'openai/helpers/zod'
+
+const client = new Openai()
+
+async function init(){
+  const stream = await client.responses.create({
+    model: 'gpt-4o-mini',
+    input: [
+      {role: 'user', content: "Tell me story and summary of little red riding hood."},
+    ],
+    stream: true,
+  })
+
+  for await(const event of stream) {
+    if(event && event.delta) process.stdout.write(event.delta)
+  }
+}
+
+init()
